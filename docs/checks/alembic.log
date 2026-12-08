@@ -1,0 +1,10 @@
+﻿== alembic current == 
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+0001_crm_lead (head)
+== alembic history == 
+<base> -> 0001_crm_lead (head), crm_lead 与 crm_lead_follow_up 初始表
+== alembic upgrade head == 
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+EXIT=0

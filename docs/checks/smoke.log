@@ -1,0 +1,15 @@
+﻿PASS  healthz  {"status":"ok","database":true,"redis":true}
+PASS  create 201  HTTP 201
+PASS  company_name 规范化  示例科技(北京)有限公司
+PASS  mobile 规范化  13800000001
+PASS  assign -> assigned  assigned
+PASS  assign 时限 = +24h  1 day, 0:00:00
+PASS  contacted -> contacting  contacting
+PASS  contacted 顺延 = +72h  3 days, 0:00:00
+PASS  qualify -> qualified  qualified
+PASS  recycle 清空 owner 与时限  owner=None due=None
+PASS  recycled 可再次分配  HTTP 200
+PASS  非负责人无权限 403  HTTP 403
+FAIL  非法流转 409 + allowed_actions  HTTP 422 {"errors": [{"loc": ["body"], "msg": "Field required", "type": "missing"}]}
+PASS  详情含跟进记录  5 条
+SMOKE RESULT: FAIL (13/14 checks)
