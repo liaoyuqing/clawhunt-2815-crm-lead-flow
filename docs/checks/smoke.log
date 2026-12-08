@@ -1,3 +1,4 @@
+$ SMOKE_BASE_URL=http://<app-host> python scripts/smoke.py
 PASS  healthz  {"status":"ok","database":true,"redis":true}
 PASS  create 201  HTTP 201
 PASS  company_name 规范化  示例科技(北京)有限公司
@@ -10,6 +11,8 @@ PASS  qualify -> qualified  qualified
 PASS  recycle 清空 owner 与时限  owner=None due=None
 PASS  recycled 可再次分配  HTTP 200
 PASS  非负责人无权限 403  HTTP 403
-FAIL  非法流转 409 + allowed_actions  HTTP 422 {"errors": [{"loc": ["body"], "msg": "Field required", "type": "missing"}]}
+PASS  非法流转 409 + allowed_actions  HTTP 409 {"current_status": "assigned", "action": "qualify", "allowed_actions": ["reassign", "contacted", "disqualify", "recycle"]}
 PASS  详情含跟进记录  5 条
-SMOKE RESULT: FAIL (13/14 checks)
+SMOKE RESULT: PASS (14/14 checks)
+
+EXIT=0
