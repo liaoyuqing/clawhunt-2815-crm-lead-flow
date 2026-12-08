@@ -1,4 +1,4 @@
-﻿# CRM 线索服务（S2-CRM-021）
+# CRM 线索服务（S2-CRM-021）
 
 商务会员空间 CRM 的线索域后端：字段规范化 + 分配 / 跟进 / 合格 / 不合格 / 退回公海的状态流转。
 技术栈：Python 3.11、FastAPI、SQLAlchemy 2、Alembic、PostgreSQL 16、Redis。所有测试数据均为虚构
