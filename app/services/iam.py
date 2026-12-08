@@ -11,6 +11,7 @@ from uuid import UUID
 
 from fastapi import Request
 
+from app.config import settings
 from app.errors import CrmError
 
 PERM_LEAD_ASSIGN = "crm.lead.assign"
@@ -30,7 +31,20 @@ class Actor:
 
 
 def resolve_actor(request: Request) -> Actor:
-    """从请求头解析调用者；缺失或格式非法一律 401。"""
+    """从请求头解析调用者；缺失或格式非法一律 401。
+
+    fail-closed：CRM_LEAD_IAM_STUB=0 时完全不再信任请求头（边缘网关若未剥离
+    客户端伪造的 X-Actor-Id / X-Actor-Permissions，这里保证不会据此放行），
+    在真实 IAM 接入前宁可全拒。
+    """
+
+    if not settings.crm_lead_iam_stub:
+        raise CrmError(
+            "CRM_LEAD_IAM_NOT_CONFIGURED",
+            "身份桩已关闭且未接入真实 IAM，请求一律按未认证拒绝",
+            status_code=401,
+            details={"crm_lead_iam_stub": False},
+        )
 
     raw_id = (request.headers.get(STUB_HEADER_ACTOR) or "").strip()
     if not raw_id:

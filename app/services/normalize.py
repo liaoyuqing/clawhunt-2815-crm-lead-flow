@@ -3,7 +3,7 @@
 规则（订单【本单范围】要求 company_name 与 mobile 都走独立规范化函数）：
 - 企业名：NFKC 全角转半角 -> 去除零宽字符 -> 去除全部空白（含全角空格、制表符）
   -> 去掉末尾标点 -> 长度上限 200；规范化后为空即拒绝。
-- 手机号：NFKC -> 去空白/连字符/点/括号 -> 去 +、0086、86 前缀 -> 必须匹配 1[3-9]\d{9}。
+- 手机号：NFKC -> 去空白/零宽字符/连字符/点/括号 -> 去 +、0086、86 前缀 -> 必须匹配 1[3-9]\d{9}。
 - 原始值另存 raw 字段，便于审计与回溯，接口展示的 company_name / mobile 是规范化值。
 """
 
@@ -16,7 +16,7 @@ from app.errors import CrmError
 
 _MOBILE_RE = re.compile(r"^1[3-9]\d{9}$")
 _WHITESPACE_RE = re.compile(r"[\s\u3000\u00a0\u200b\ufeff]+")
-_MOBILE_NOISE_RE = re.compile(r"[\s\u3000\u00a0()（）\-－—–_.·]")
+_MOBILE_NOISE_RE = re.compile(r"[\s\u3000\u00a0\u200b\u200c\u200d\ufeff()（）\-－—–_.·]")
 _TRAILING_PUNCT = "。．.，,、;；:："
 _COMPANY_MAX_LEN = 200
 

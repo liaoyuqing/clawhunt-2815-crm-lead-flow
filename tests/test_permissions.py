@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from app.config import settings
 from tests.support import (
     ADMIN_HEADERS,
     OTHER_HEADERS,
@@ -122,3 +123,42 @@ def test_disqualify_and_recycle_have_no_extra_permission_gate(client) -> None:
     response = client.post(f"/api/crm/leads/{recycled}/recycle", headers=OTHER_HEADERS)
     assert response.status_code == 200, response.text
     assert response.json()["owner_user_id"] is None
+
+def test_iam_stub_disabled_rejects_even_valid_identity_headers(client, monkeypatch) -> None:
+    """fail-closed：CRM_LEAD_IAM_STUB=0 时不再信任任何请求头，带合法头也 401。"""
+
+    monkeypatch.setattr(settings, "crm_lead_iam_stub", False)
+    lead_id = make_lead(LeadStatus.ASSIGNED)
+    response = client.post(
+        f"/api/crm/leads/{lead_id}/contacted",
+        json={"note": "伪造身份尝试"},
+        headers=ADMIN_HEADERS,
+    )
+    assert response.status_code == 401, response.text
+    body = response.json()
+    assert body["code"] == "CRM_LEAD_IAM_NOT_CONFIGURED"
+    assert body["details"] == {"crm_lead_iam_stub": False}
+    assert "message" in body
+
+
+def test_iam_stub_enabled_keeps_permission_matrix(client, monkeypatch) -> None:
+    """CRM_LEAD_IAM_STUB=1（默认）时，原有 403/200 权限矩阵不变。"""
+
+    monkeypatch.setattr(settings, "crm_lead_iam_stub", True)
+    lead_id = make_lead(LeadStatus.ASSIGNED)
+
+    denied = client.post(
+        f"/api/crm/leads/{lead_id}/contacted",
+        json={"note": "非负责人"},
+        headers=OTHER_HEADERS,
+    )
+    assert denied.status_code == 403, denied.text
+    assert denied.json()["code"] == "CRM_LEAD_PERMISSION_DENIED"
+
+    allowed = client.post(
+        f"/api/crm/leads/{lead_id}/contacted",
+        json={"note": "负责人本人"},
+        headers=OWNER_HEADERS,
+    )
+    assert allowed.status_code == 200, allowed.text
+    assert allowed.json()["status"] == "contacting"

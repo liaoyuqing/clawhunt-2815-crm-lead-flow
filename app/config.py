@@ -17,6 +17,9 @@ class Settings(BaseSettings):
     redis_url: str = "redis://redis:6379/0"
     redis_enabled: bool = True
 
+    # 身份桩开关：默认开启，仅供本地/测试；生产在真实 IAM 就绪前必须置 "0"（fail-closed）
+    crm_lead_iam_stub: bool = True
+
     # 跟进时限（小时），订单要求可用环境变量覆盖
     crm_lead_followup_hours: int = 24
     crm_lead_next_followup_hours: int = 72
