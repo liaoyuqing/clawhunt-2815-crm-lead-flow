@@ -1,4 +1,4 @@
-﻿PASS  healthz  {"status":"ok","database":true,"redis":true}
+PASS  healthz  {"status":"ok","database":true,"redis":true}
 PASS  create 201  HTTP 201
 PASS  company_name 规范化  示例科技(北京)有限公司
 PASS  mobile 规范化  13800000001
